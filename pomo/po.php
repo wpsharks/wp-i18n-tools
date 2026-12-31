@@ -165,7 +165,7 @@ class PO extends Gettext_Translations {
 		$lines = explode("\n", $string);
 		// do not prepend the string on the last empty line, artefact by explode
 		if ("\n" == substr($string, -1)) unset($lines[count($lines) - 1]);
-		$res = implode("\n", array_map(create_function('$x', "return $php_with.\$x;"), $lines));
+		$res = implode("\n", array_map(static function ($x) use ($with) { return $with . $x; }, $lines));
 		// give back the empty line, we ignored above
 		if ("\n" == substr($string, -1)) $res .= "\n";
 		return $res;
@@ -193,7 +193,7 @@ class PO extends Gettext_Translations {
 	 * @return string|bool PO-style formatted string for the entry or
 	 * 	false if the entry is empty
 	 */
-	public static function export_entry(&$entry) {
+	public static function export_entry($entry) {
 		if (is_null($entry->singular)) return false;
 		$po = array();
 		if (!empty($entry->translator_comments)) $po[] = PO::comment_block($entry->translator_comments);

@@ -168,7 +168,7 @@ class MakePOT {
 		$placeholders = array_merge( $meta, $placeholders );
 		$meta['output'] = $this->realpath_missing( $output_file );
 		$placeholders['year'] = date( 'Y' );
-		$placeholder_keys = array_map( create_function( '$x', 'return "{".$x."}";' ), array_keys( $placeholders ) );
+		$placeholder_keys = array_map( static function ( $x ) { return '{' . $x . '}'; }, array_keys( $placeholders ) );
 		$placeholder_values = array_values( $placeholders );
 		foreach($meta as $key => $value) {
 			$meta[$key] = str_replace($placeholder_keys, $placeholder_values, $value);
@@ -389,7 +389,7 @@ class MakePOT {
 
 	}
 
-	function get_first_lines($filename, $lines = 30) {
+	static function get_first_lines($filename, $lines = 30) {
 		$extf = fopen($filename, 'r');
 		if (!$extf) return false;
 		$first_lines = '';
@@ -405,7 +405,7 @@ class MakePOT {
 	}
 
 
-	function get_addon_header($header, &$source) {
+	static function get_addon_header($header, &$source) {
 		if (preg_match('|'.$header.':(.*)$|mi', $source, $matches))
 			return trim($matches[1]);
 		else
