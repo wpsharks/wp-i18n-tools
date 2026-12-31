@@ -57,6 +57,8 @@ class MakePOT {
 
 	var $temp_files = array();
 
+	var $extractor;
+
 	var $meta = array(
 		'default' => array(
 			'from-code' => 'utf-8',
@@ -390,22 +392,30 @@ class MakePOT {
 	}
 
 	static function get_first_lines($filename, $lines = 30) {
+		if (!is_file($filename) || !is_readable($filename)) {
+			return false;
+		}
+
 		$extf = fopen($filename, 'r');
 		if (!$extf) return false;
+
 		$first_lines = '';
-		foreach(range(1, $lines) as $x) {
+		foreach (range(1, $lines) as $x) {
 			$line = fgets($extf);
-			if (feof($extf)) break;
-			if (false === $line) {
-				return false;
-			}
+			if ($line === false) break;
 			$first_lines .= $line;
 		}
+
+		fclose($extf);
 		return $first_lines;
 	}
 
 
 	static function get_addon_header($header, &$source) {
+		if (!is_string($source) || $source === '') {
+			return false;
+		}
+
 		if (preg_match('|'.$header.':(.*)$|mi', $source, $matches))
 			return trim($matches[1]);
 		else
